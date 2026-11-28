@@ -91,7 +91,6 @@ gradox2/
 │   │   ├── Subject.java             # Asignatura: independiente por grado, con metadatos del plan
 │   │   ├── Delegation.java          # Delegación de voto
 │   │   ├── Badge.java               # Insignias (icon_key → S3)
-│   │   ├── Notification.java        # Notificaciones internas
 │   │   ├── AuditRecord.java         # Auditoría de acciones
 │   │   ├── RefreshToken.java        # Sesiones de refresh
 │   │   ├── VerificationToken.java   # Tokens de verificación de email
