@@ -866,8 +866,8 @@ P5 y P6 no bloquean nada. A1 sí bloquea la tarea de bootstrap (T14), no el rest
 
 ## 14. As-built: qué se implementó y qué cambió respecto del plan
 
-Verificado con la suite completa en el perfil `test` (**236 tests**) y con `PostgresMigrationIT` contra
-PostgreSQL 16 real, que aplica V1→V16 sobre una base con datos previos y valida el mapeo JPA
+Verificado con la suite completa en el perfil `test` (**248 tests**) y con `PostgresMigrationIT` contra
+PostgreSQL 16 real, que aplica V1→V17 sobre una base con datos previos y valida el mapeo JPA
 (`ddl-auto=validate`).
 
 | # | Diferencia con la especificación | Por qué |

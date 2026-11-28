@@ -38,9 +38,10 @@ En fase de **base técnica y endurecimiento del entorno**. Funcionalidades compl
 - Sistema de promoción/depromoción de roles mediante votaciones.
 - Votación y **configuración de votaciones** (quórum y umbral por MASTERs).
 - Reputación de usuarios.
+- **Hilos de discusión** por archivo (comentarios, edición y bloqueo por el uploader).
 - Moderación básica (ban/unban) y administración.
 
-Siguiente paso: desarrollo de un **MVP** con hilos de discusión, herramientas avanzadas de moderación, notificaciones y métricas globales.
+Siguiente paso: herramientas avanzadas de moderación (denuncias), notificaciones y métricas globales.
 
 ---
 
