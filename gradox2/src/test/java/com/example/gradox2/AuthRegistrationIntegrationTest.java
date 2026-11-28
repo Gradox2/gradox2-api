@@ -172,10 +172,12 @@ class AuthRegistrationIntegrationTest {
         org.junit.jupiter.api.Assertions.assertFalse(created.isEnabled());
         org.junit.jupiter.api.Assertions.assertEquals(created.getId(), token.getUser().getId());
 
+        // El enlace lleva a la pantalla /verify de la web (React), que confirma con un POST
+        // explícito: ningún prefetch del proveedor de correo verifica la cuenta.
         verify(emailService).sendEmail(
                 eq("fresh@rai.usc.es"),
                 anyString(),
-                org.mockito.ArgumentMatchers.contains("https://gradox.test/api/auth/verify?token="));
+                org.mockito.ArgumentMatchers.contains("https://gradox.test/verify?token="));
     }
 
     @Test

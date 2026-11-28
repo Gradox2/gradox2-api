@@ -201,10 +201,12 @@ class AuthSessionIntegrationTest {
         PasswordResetToken token = passwordResetTokenRepository.findAll().stream().findFirst().orElseThrow();
         Assertions.assertEquals("resetuser", token.getUser().getUsername());
 
+        // El enlace lleva a la pantalla de la web que pide la nueva contraseña (POST al confirmar),
+        // no a una ruta GET del backend: la ruta /recuperar de React consume el token.
         verify(emailService).sendEmail(
                 eq("reset@rai.usc.es"),
                 anyString(),
-                ArgumentMatchers.contains("https://gradox.test/api/auth/password/reset?token="));
+                ArgumentMatchers.contains("https://gradox.test/recuperar?token="));
     }
 
     @Test
