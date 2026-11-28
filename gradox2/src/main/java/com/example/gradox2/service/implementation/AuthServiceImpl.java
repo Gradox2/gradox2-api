@@ -58,7 +58,13 @@ public class AuthServiceImpl implements IAuthService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final Environment environment;
 
-    @Value("${app.base-url:http://localhost:8080}")
+    /**
+     * URL pública de la web (frontend). Los enlaces de los correos llevan a pantallas de React
+     * —verificación y recuperación de contraseña—, no a páginas del backend: la ruta /verify de la
+     * web confirma con un POST explícito y así un prefetch o un escáner del proveedor no verifica
+     * nada. En desarrollo apunta al dev server de Vite (http://localhost:5173).
+     */
+    @Value("${app.base-url:http://localhost:5173}")
     private String appBaseUrl;
 
     @Value("${jwt.refresh-expiration:2592000000}")
@@ -148,7 +154,7 @@ public class AuthServiceImpl implements IAuthService {
 
             passwordResetTokenRepository.save(resetToken);
 
-            String resetUrl = appBaseUrl + "/api/auth/password/reset?token=" + token;
+            String resetUrl = webLink("/recuperar", token);
             emailService.sendEmail(user.getEmail(), "Restablecer contraseña",
                     "Usa este token para restablecer tu contraseña: " + resetUrl);
         });
@@ -197,7 +203,7 @@ public class AuthServiceImpl implements IAuthService {
         VerificationToken vt = new VerificationToken(token, user);
         verificationTokenRepository.save(vt);
 
-        String verifyUrl = appBaseUrl + "/api/auth/verify?token=" + token;
+        String verifyUrl = webLink("/verify", token);
 
         emailService.sendEmail(user.getEmail(), "Verifica tu cuenta",
                 "Haz clic aquí para verificar tu cuenta: " + verifyUrl);
@@ -260,9 +266,17 @@ public class AuthServiceImpl implements IAuthService {
             verificationTokenRepository.save(verificationToken);
 
             emailService.sendEmail(user.getEmail(), "Verifica tu cuenta",
-                    "Haz clic aquí para verificar tu cuenta: " + appBaseUrl
-                            + "/api/auth/verify?token=" + newToken);
+                    "Haz clic aquí para verificar tu cuenta: " + webLink("/verify", newToken));
         });
+    }
+
+    /**
+     * Enlace absoluto a una ruta de la web ({@code app.base-url} + ruta + token). Tolerante con
+     * una barra final sobrante en la configuración: nunca produce «//verify».
+     */
+    private String webLink(String path, String token) {
+        String base = appBaseUrl == null ? "" : appBaseUrl.trim().replaceAll("/+$", "");
+        return base + path + "?token=" + token;
     }
 
     private boolean isLocalOrDemo() {

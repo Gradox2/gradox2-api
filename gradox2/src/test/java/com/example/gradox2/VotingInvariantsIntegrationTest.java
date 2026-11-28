@@ -122,6 +122,27 @@ class VotingInvariantsIntegrationTest {
     }
 
     @Test
+    void repeatingTheSameFileVoteIsIdempotent() throws Exception {
+        Degree degree = TestDegrees.informatica(degreeRepository);
+        User voter = createUser("repeater", degree, UserRole.USER);
+        File file = createFile(createSubject(degree, "G4012203"), voter);
+        String token = loginAndGetToken("repeater");
+
+        mockMvc.perform(post("/files/{id}/vote/{upvote}", file.getId(), true)
+                        .header("Authorization", bearer(token)))
+                .andExpect(status().isOk());
+
+        // Repetir el mismo voto no es un error (idempotente) y no crea un segundo score.
+        mockMvc.perform(post("/files/{id}/vote/{upvote}", file.getId(), true)
+                        .header("Authorization", bearer(token)))
+                .andExpect(status().isOk());
+
+        assertThat(scoreRepository.count())
+                .as("repetir el voto no crea un segundo score")
+                .isEqualTo(1);
+    }
+
+    @Test
     void concurrentVotesFromTheSameUserLeaveExactlyOneScore() throws Exception {
         Degree degree = TestDegrees.informatica(degreeRepository);
         User voter = createUser("racer", degree, UserRole.USER);

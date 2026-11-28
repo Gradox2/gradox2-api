@@ -71,7 +71,7 @@ para la persistencia y el almacenamiento de archivos:
 | Object storage | Cloudflare R2 / MinIO | — | endpoint S3 compatible, path-style |
 | Build | Maven (wrapper) | 3.x vía `./mvnw` | imagen base `eclipse-temurin:21` |
 | Contenedores | Docker + Docker Compose | Compose v2 | perfil `full` |
-| Test | JUnit 5 + MockMvc | Boot test | H2 en memoria, 236 tests (+ migraciones contra PostgreSQL real en CI) |
+| Test | JUnit 5 + MockMvc | Boot test | H2 en memoria, 248 tests (+ migraciones contra PostgreSQL real en CI) |
 
 ### Versiones clave del stack Docker
 - `eclipse-temurin:21-jdk` — stage de build del Dockerfile
@@ -110,7 +110,7 @@ Gradox2/
 │       │       ├── application-prod.properties
 │       │       ├── application-test.properties
 │       │       ├── logback-spring.xml        # rotación de logs
-│       │       └── db/migration/    # Flyway: V1..V16 (schema, foro, S3, stats, gobernanza, multi-grado, auditoría, índices)
+│       │       └── db/migration/    # Flyway: V1..V17 (schema, foro, S3, stats, gobernanza, multi-grado, auditoría, índices)
 │       └── test/            # tests de integración + TestS3Config (fake S3 in-memory)
 ├── Documentation/           # documentación (OVERVIEW, ARCHITECTURE, ENDPOINTS, DEVOPS…)
 ├── .dockerignore
@@ -121,7 +121,7 @@ Gradox2/
 El frontend vive en el repositorio hermano `Gradox2/gradox2.github.io`. Para el
 desarrollo local, `./run.sh dev` levanta solo API + PostgreSQL + MinIO y
 `./run.sh web` arranca Vite por separado. El historial de migraciones actual es
-`V1`…`V14`.
+`V1`…`V17`.
 
 > No existe `application.properties` base: cada perfil define su configuración
 > completa en `application-<perfil>.properties`. El perfil activo se elige con
@@ -177,7 +177,7 @@ Los entornos se seleccionan con `SPRING_PROFILES_ACTIVE`.
 | `RATE_LIMIT_TRUSTED_PROXY_HOPS` | Proxies de confianza delante de la app | no | `1` en Render (default de `prod`), `0` sin proxy |
 | `RATE_LIMIT_MAX_BUCKETS` | Claves de rate limit simultáneas | no | `10000` |
 | `RATE_LIMIT_BUCKET_TTL_MS` | Vida de un bucket sin actividad (ms) | no | `1800000` |
-| `APP_BASE_URL` | URL pública para enlaces de email | **sí (pendiente)** | ver §6 |
+| `APP_BASE_URL` | URL pública de la **web** (frontend): destino de los enlaces de verificación (`/verify`) y de recuperación (`/recuperar`) | **sí (pendiente)** | en prod: `https://gradox2.github.io` |
 | `CACHE_TTL_SECONDS` | Vida de una entrada de la caché de catálogo | no | `600` |
 | `CACHE_MAX_SIZE` | Entradas máximas por caché de catálogo | no | `1000` |
 | `S3_API_CALL_TIMEOUT_MS` | Timeout total de una llamada a S3/R2 | no | `10000` |
@@ -234,7 +234,7 @@ docker build --network=host -t gradox2-app:latest -f Docker/Dockerfile .
 ### Build manual (sin Docker), para validar tests
 ```bash
 cd Gradox2/gradox2
-./mvnw test          # 236 tests (H2 + fake S3)
+./mvnw test          # 248 tests (H2 + fake S3)
 # Migraciones + mapeo JPA contra PostgreSQL real (lo corre el job `migrations` de CI):
 POSTGRES_TEST_URL=jdbc:postgresql://localhost:5432/gradoxdb ./mvnw test -Dtest=PostgresMigrationIT
 ./mvnw package -DskipTests
@@ -271,7 +271,8 @@ cp Docker/.env.example Docker/.env
 #   - S3_ENDPOINT/S3_ACCESS_KEY/S3_SECRET_KEY/S3_BUCKET_NAME → credenciales de R2
 #   - SPRING_MAIL_*  (credenciales de la cuenta Gmail)
 #   - JWT_SECRET  (>= 32 bytes)
-#   - APP_BASE_URL  → http://<IP-o-dominio>:8080   (sin HTTPS por ahora)
+#   - APP_BASE_URL  → URL pública de la web: https://gradox2.github.io
+#     (los enlaces de correo llevan a las rutas /verify y /recuperar de React)
 #   - BOOTSTRAP_MASTER_*  → credenciales del primer master del grado por defecto
 #     (el primer ADMIN de plataforma se nombra por SQL: §5 «Paso 3 bis»)
 #   - SPRING_PROFILES_ACTIVE=prod
@@ -353,9 +354,10 @@ docker logs gradox2_app | grep -i master
 
 ### Paso 5 — Registro de usuarios
 El registro (`POST /api/auth/register`) crea usuarios `USER` deshabilitados que
-deben **verificar su email** (se envía un correo con el enlace que usa
-`APP_BASE_URL`). Hasta que `APP_BASE_URL` apunte a una URL accesible, los enlaces
-de verificación serán inutilizables para el usuario final.
+deben **verificar su email**. El correo lleva a la pantalla `/verify` de la web
+(`APP_BASE_URL + /verify?token=…`): la confirmación es un `POST` explícito, así que
+un prefetch o un escáner del proveedor no verifica nada. Hasta que `APP_BASE_URL`
+apunte a la web desplegada, los enlaces serán inutilizables para el usuario final.
 
 ---
 
@@ -590,14 +592,14 @@ Base URL: `http://<host>:8080` (sin HTTPS por ahora). Lista detallada en
 - [ ] Bucket **R2** creado con el nombre de `S3_BUCKET_NAME` y credenciales válidas.
 - [ ] `JWT_SECRET` aleatorio ≥ 32 bytes.
 - [ ] `SPRING_PROFILES_ACTIVE=prod`.
-- [ ] `APP_BASE_URL` apunta a la URL pública real.
+- [ ] `APP_BASE_URL` apunta a la URL pública de la web (`https://gradox2.github.io`).
 - [ ] `BOOTSTRAP_MASTER_USERNAME/PASSWORD/EMAIL` rellenos (si no, no habrá admin).
 - [ ] `BREVO_API_KEY` cargada en Render y `MAIL_FROM` **verificado** en Brevo (sin remitente verificado,
       la API responde 400 y el correo no sale).
 - [ ] Build: `docker build --network=host -f Docker/Dockerfile .` OK.
-- [ ] Tests: `./mvnw test` → 236/236 OK (en el directorio `gradox2/`).
+- [ ] Tests: `./mvnw test` → 248/248 OK (en el directorio `gradox2/`).
 - [ ] Migraciones: `POSTGRES_TEST_URL=... ./mvnw test -Dtest=PostgresMigrationIT` → OK
-      (aplica V1..V16 sobre PostgreSQL 16, valida el mapeo JPA y los índices; también corre en CI).
+      (aplica V1..V17 sobre PostgreSQL 16, valida el mapeo JPA y los índices; también corre en CI).
 - [ ] `docker compose --env-file Docker/.env -f Docker/docker-compose.yml config --quiet` no da errores.
 - [ ] Primer arranque verificado: health UP, login del MASTER funciona, bootstrap idempotente.
 - [ ] Verificar subida+descarga de un archivo (S3 end-to-end).
@@ -619,12 +621,12 @@ Base URL: `http://<host>:8080` (sin HTTPS por ahora). Lista detallada en
 | `The authorization header is malformed` / 403 en R2 | región distinta de `auto` o secret incorrecto | `S3_REGION=auto` + regenerar el token |
 | Descargas con error pero la app levanta | `S3StorageService` no pudo crear el bucket (best-effort) | en MinIO dev el bucket se auto-crea; en R2 debe existir antes |
 | Login 429 / rate limited a pesar de IPs distintas | clientes reales tras el mismo proxy comparten IP, o `RATE_LIMIT_TRUSTED_PROXY_HOPS` mal configurado | en Render debe ser `1`; sin proxy, `0` (ver §7.3) |
-| Enlaces de verificación apuntan a `localhost` | `APP_BASE_URL` sin cambiar | fijar URL pública en `Docker/.env` |
+| Enlaces de verificación apuntan a `localhost` | `APP_BASE_URL` sin cambiar | fijar la URL de la web en `Docker/.env` |
 | No hay forma de crear el primer admin | `BOOTSTRAP_MASTER_*` vacíos | rellenar y reiniciar la app (es idempotente) |
 | Swagger/OpenAPI no responde en prod | desactivado a propósito | esperado; no re-activar en prod |
 | El correo no llega en Render y el log dice `MailDeliveryException` | Render bloquea SMTP saliente (25/465/587) | usar `MAIL_TRANSPORT=brevo` con `BREVO_API_KEY` (HTTPS/443) |
 | Brevo responde 400 con "sender not valid" | El remitente no está verificado en Brevo | verificar `MAIL_FROM` en Brevo → Senders |
-| El correo llega pero el enlace de verificación no abre | `APP_BASE_URL` apunta al host equivocado | `APP_BASE_URL` debe ser la URL pública del backend, con `https://` |
+| El correo llega pero el enlace de verificación no abre | `APP_BASE_URL` apunta al host equivocado | `APP_BASE_URL` debe ser la URL pública de la web (`https://gradox2.github.io`), no la de la API |
 | App se detiene de golpe con OOM | `-XX:+ExitOnOutOfMemoryError` + límite pequeño | subir `mem_limit` del servicio `app` |
 
 ---

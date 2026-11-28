@@ -33,6 +33,7 @@ import com.example.gradox2.service.exceptions.DegreeNotFoundException;
 import com.example.gradox2.service.interfaces.FileUrlSigner;
 import com.example.gradox2.service.interfaces.IAuditService;
 import com.example.gradox2.service.interfaces.IUserService;
+import com.example.gradox2.utils.AfterCommit;
 import com.example.gradox2.utils.GetAuthUser;
 import com.example.gradox2.utils.SortUtils;
 import com.example.gradox2.utils.mapper.UserMapper;
@@ -174,7 +175,9 @@ public class UserServiceImpl implements IUserService {
             user = userRepository.save(user);
 
             if (oldKey != null && !oldKey.equals(newKey)) {
-                s3StorageService.delete(oldKey);
+                // El objeto S3 no participa del rollback: se borra solo cuando la fila nueva ya
+                // confirmó, igual que el resto de borrados del proyecto (AfterCommit, WAVE1 S8).
+                AfterCommit.run(() -> s3StorageService.delete(oldKey));
             }
 
             return UserMapper.mapper.toMyProfileResponse(user, fileUrlSigner);
@@ -194,7 +197,7 @@ public class UserServiceImpl implements IUserService {
         user = userRepository.save(user);
 
         if (oldKey != null) {
-            s3StorageService.delete(oldKey);
+            AfterCommit.run(() -> s3StorageService.delete(oldKey));
         }
 
         return UserMapper.mapper.toMyProfileResponse(user, fileUrlSigner);

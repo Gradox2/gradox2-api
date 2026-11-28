@@ -154,10 +154,15 @@ public class FileServiceImpl implements IFileService {
         Score existingScore = scoreRepository.findByFileAndUser(file, user);
 
         if (existingScore != null) {
-            // Si el usuario intenta votar lo mismo otra vez, devolver mensaje coherente
+            // Repetir la misma puntuación es idempotente, no un error (WAVE1 S6): en una carrera entre
+            // dos peticiones del mismo usuario, la que lee después del commit de la otra ve el score
+            // existente y devuelve el estado sin tocar nada; la que pierde la carrera en la inserción
+            // recibe 409 del índice único (uk_scores_file_voter). Antes este camino respondía 400
+            // INVALID_FILE_OPERATION y el resultado de la carrera dependía del interleaving.
             if ((upvote && existingScore.getScore() == 1.0) ||
                 (!upvote && existingScore.getScore() == -1.0)) {
-                throw new InvalidFileOperation("Already voted this way");
+                return new VoteResponse(existingScore.getId(), id, user.getUsername(), upvote,
+                        existingScore.getScoredAt());
             }
 
             // Si quiere cambiar el voto, actualizarlo
