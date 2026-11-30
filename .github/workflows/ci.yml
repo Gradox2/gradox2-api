@@ -21,7 +21,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Configurar Java 21 (Temurin)
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'temurin'
@@ -70,7 +70,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Configurar Java 21 (Temurin)
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'temurin'
@@ -98,7 +98,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Configurar Java 21 (Temurin)
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'temurin'
@@ -200,7 +200,7 @@ jobs:
         languages: [ java ]
 
     - name: Configurar Java 21 (Temurin)
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'temurin'
