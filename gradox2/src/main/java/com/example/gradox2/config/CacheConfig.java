@@ -27,6 +27,8 @@ public class CacheConfig {
     public static final String DEGREES = "degrees";
     public static final String COURSES = "courses";
     public static final String SUBJECTS = "subjects";
+    /** Estado del monitor externo: se refresca cada 15 min; el TTL por defecto (10 min) lo acota. */
+    public static final String UPTIME = "uptime";
 
     private final long ttlSeconds;
     private final long maxSize;
@@ -39,7 +41,7 @@ public class CacheConfig {
 
     @Bean
     public CacheManager cacheManager() {
-        CaffeineCacheManager manager = new CaffeineCacheManager(DEGREES, COURSES, SUBJECTS);
+        CaffeineCacheManager manager = new CaffeineCacheManager(DEGREES, COURSES, SUBJECTS, UPTIME);
         manager.setCaffeine(Caffeine.newBuilder()
                 .maximumSize(maxSize)
                 .expireAfterWrite(Duration.ofSeconds(ttlSeconds))
