@@ -37,6 +37,7 @@ class OpenApiContractTest {
             "post /api/auth/password/reset",
             "post /api/auth/password/reset-request",
             "get /api/auth/verify",
+            "get /files",
             "get /files/all",
             "get /files/{id}",
             "get /files/{id}/download",

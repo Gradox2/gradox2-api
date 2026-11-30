@@ -100,6 +100,7 @@ public class OpenApiConfig {
             "POST /api/auth/password/reset",
             "POST /api/auth/password/reset-request",
             "GET /api/auth/verify",
+            "GET /files",
             "GET /files/all",
             "GET /files/{id}",
             "GET /files/{id}/download",

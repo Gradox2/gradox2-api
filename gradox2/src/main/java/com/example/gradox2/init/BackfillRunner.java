@@ -32,6 +32,11 @@ public class BackfillRunner implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        backfillSizeBytes();
+        backfillSearchText();
+    }
+
+    private void backfillSizeBytes() {
         var files = fileRepository.findBySizeBytesIsNull();
         if (files.isEmpty()) {
             return;
@@ -47,5 +52,33 @@ public class BackfillRunner implements CommandLineRunner {
         }
         fileRepository.saveAll(files);
         log.info("Backfill de tamaños de archivos completado: {} actualizados de {} pendientes.", updated, files.size());
+    }
+
+    /**
+     * V19: rellena el texto de búsqueda normalizado de los archivos publicados antes de que la
+     * columna existiera. Idempotente: solo procesa filas con search_text nulo. El cálculo vive en
+     * {@code SearchText.of} (el mismo que usa la publicación), no duplicado en SQL.
+     */
+    private void backfillSearchText() {
+        var files = fileRepository.findBySearchTextIsNull();
+        if (files.isEmpty()) {
+            return;
+        }
+
+        for (File file : files) {
+            file.setSearchText(com.example.gradox2.utils.SearchText.of(
+                    file.getTitle(),
+                    file.getOriginalFilename(),
+                    file.getSubject() != null ? file.getSubject().getName() : null,
+                    file.getSubject() != null ? file.getSubject().getCode() : null,
+                    file.getSubject() != null && file.getSubject().getCourse() != null
+                            && file.getSubject().getCourse().getDegree() != null
+                                    ? file.getSubject().getCourse().getDegree().getName() : null,
+                    file.getSubject() != null && file.getSubject().getCourse() != null
+                            && file.getSubject().getCourse().getDegree() != null
+                                    ? file.getSubject().getCourse().getDegree().getCode() : null));
+        }
+        fileRepository.saveAll(files);
+        log.info("Backfill de texto de búsqueda completado: {} archivos actualizados.", files.size());
     }
 }

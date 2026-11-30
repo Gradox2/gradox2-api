@@ -1,6 +1,7 @@
 package com.example.gradox2.presentation.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.validation.annotation.Validated;
 
@@ -45,10 +46,36 @@ public class FileController {
     }
 
     @GetMapping("/all")
-    @Operation(summary = "Listar archivos", description = "Lista todos los archivos publicados (con visibilidad aplicada)")
+    @Operation(summary = "Listar archivos (sin paginar, obsoleto)",
+            description = "Devuelve como máximo los 100 archivos más recientes. Obsoleto: el catálogo real "
+                    + "se pagina con GET /files, que además filtra y busca en el servidor.")
     @ApiResponse(responseCode = "200", description = "Lista devuelta")
     public ResponseEntity<List<FileResponse>> getAllFiles() {
         return ResponseEntity.ok(fileService.getAllFiles());
+    }
+
+    @GetMapping
+    @Operation(summary = "Catálogo paginado",
+            description = "Página del catálogo de archivos publicados con filtros y búsqueda en el servidor. "
+                    + "La búsqueda es insensible a acentos y mayúsculas. Orden: recent (por defecto), "
+                    + "top (mejor valorados), title o subject.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Página devuelta"),
+        @ApiResponse(responseCode = "400", description = "Parámetros inválidos (tipo u orden desconocidos)", content = @Content)
+    })
+    public ResponseEntity<com.example.gradox2.presentation.dto.files.PagedFilesResponse> getFiles(
+            @Parameter(description = "Página (0-based)") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Tamaño de página (máx. 50)") @RequestParam(defaultValue = "24") int size,
+            @Parameter(description = "Texto de búsqueda (título, archivo, asignatura, grado)")
+                @RequestParam(required = false) String q,
+            @Parameter(description = "APUNTES, EXAMEN, EJERCICIO u OTRO")
+                @RequestParam(required = false) com.example.gradox2.persistence.entities.enums.FileType type,
+            @Parameter(description = "ID de grado") @RequestParam(required = false) Long degreeId,
+            @Parameter(description = "ID de curso") @RequestParam(required = false) Long courseId,
+            @Parameter(description = "ID de asignatura") @RequestParam(required = false) Long subjectId,
+            @Parameter(description = "recent, top, title o subject")
+                @RequestParam(defaultValue = "recent") String sort) {
+        return ResponseEntity.ok(fileService.getFilesPaged(page, size, q, type, degreeId, courseId, subjectId, sort));
     }
 
     @GetMapping("/{id}")
