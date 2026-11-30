@@ -103,6 +103,9 @@ public class FileProposalServiceImpl implements IFileProposalService {
         try {
             byte[] fileData = dto.getFile().getBytes();
             String contentType = dto.getFile().getContentType();
+            // Antes de tocar S3: solo PDF e imágenes, y que el contenido coincida con el tipo
+            // declarado (revisión P0). Un HTML renombrado a .pdf no entra al bucket.
+            com.example.gradox2.utils.UploadValidation.assertAllowed(contentType, fileData);
             String objectKey = contentType != null
                     ? s3StorageService.put(fileData, contentType)
                     : s3StorageService.put(fileData);

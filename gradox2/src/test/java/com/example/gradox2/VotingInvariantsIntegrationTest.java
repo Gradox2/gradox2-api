@@ -49,6 +49,7 @@ import com.example.gradox2.persistence.repository.UserRepository;
 import com.example.gradox2.security.InMemoryRateLimiter;
 import com.example.gradox2.service.interfaces.IGlobalConfigService;
 import com.example.gradox2.support.TestDatabaseCleaner;
+import com.example.gradox2.support.TestFiles;
 import com.example.gradox2.support.TestDegrees;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -200,7 +201,7 @@ class VotingInvariantsIntegrationTest {
     private Callable<Integer> uploadCall(CyclicBarrier barrier, Long subjectId, String token, String title) {
         return () -> {
             MockMultipartFile file = new MockMultipartFile("file", "apuntes.pdf",
-                    MediaType.APPLICATION_PDF_VALUE, ("contenido " + title).getBytes());
+                    MediaType.APPLICATION_PDF_VALUE, TestFiles.pdf("contenido " + title));
             barrier.await(15, TimeUnit.SECONDS);
             return mockMvc.perform(multipart("/uploadProposal/upload")
                             .file(file)

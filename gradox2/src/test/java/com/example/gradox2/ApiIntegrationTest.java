@@ -28,6 +28,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import com.example.gradox2.persistence.entities.Degree;
 import com.example.gradox2.persistence.repository.DegreeRepository;
+import com.example.gradox2.support.TestFiles;
 import com.example.gradox2.support.TestDegrees;
 import com.example.gradox2.persistence.entities.Course;
 import com.example.gradox2.persistence.entities.Subject;
@@ -264,7 +265,7 @@ class ApiIntegrationTest {
             "file",
             "tema.pdf",
             MediaType.APPLICATION_PDF_VALUE,
-            "contenido-de-prueba".getBytes());
+            TestFiles.pdf());
 
         MockHttpServletRequestBuilder request = multipart("/uploadProposal/upload")
             .file(multipartFile)
@@ -291,7 +292,7 @@ class ApiIntegrationTest {
         long thirdProposalId = uploadProposalAndGetId(token, subjectId, "tema-3.pdf", "Tema 3", "Descripcion 3");
 
         mockMvc.perform(multipart("/uploadProposal/upload")
-                .file(new MockMultipartFile("file", "tema-4.pdf", MediaType.APPLICATION_PDF_VALUE, "contenido-de-prueba".getBytes()))
+                .file(new MockMultipartFile("file", "tema-4.pdf", MediaType.APPLICATION_PDF_VALUE, TestFiles.pdf()))
                 .param("title", "Tema 4")
                 .param("description", "Descripcion 4")
                 .param("type", FileType.APUNTES.name())
@@ -305,7 +306,7 @@ class ApiIntegrationTest {
             .andExpect(status().isOk());
 
         mockMvc.perform(multipart("/uploadProposal/upload")
-                .file(new MockMultipartFile("file", "tema-4.pdf", MediaType.APPLICATION_PDF_VALUE, "contenido-de-prueba".getBytes()))
+                .file(new MockMultipartFile("file", "tema-4.pdf", MediaType.APPLICATION_PDF_VALUE, TestFiles.pdf()))
                 .param("title", "Tema 4")
                 .param("description", "Descripcion 4")
                 .param("type", FileType.APUNTES.name())
@@ -860,7 +861,7 @@ class ApiIntegrationTest {
             "file",
             originalFilename,
             MediaType.APPLICATION_PDF_VALUE,
-            "contenido-de-prueba".getBytes());
+            TestFiles.pdf());
 
         MockHttpServletRequestBuilder request = multipart("/uploadProposal/upload")
             .file(multipartFile)

@@ -33,6 +33,7 @@ import com.example.gradox2.persistence.repository.SubjectRepository;
 import com.example.gradox2.persistence.repository.UserRepository;
 import com.example.gradox2.security.InMemoryRateLimiter;
 import com.example.gradox2.support.TestDatabaseCleaner;
+import com.example.gradox2.support.TestFiles;
 import com.example.gradox2.support.TestDegrees;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -159,7 +160,7 @@ class ProposalDownloadScopeIntegrationTest {
 
     private long uploadProposal(String tokenOwner, long subjectId, String visibility) throws Exception {
         MockMultipartFile file = new MockMultipartFile("file", "apuntes.pdf",
-                MediaType.APPLICATION_PDF_VALUE, "contenido".getBytes());
+                MediaType.APPLICATION_PDF_VALUE, TestFiles.pdf());
         MvcResult result = mockMvc.perform(multipart("/uploadProposal/upload")
                         .file(file)
                         .param("title", "Apuntes")

@@ -38,6 +38,7 @@ import com.example.gradox2.persistence.repository.TempFileRepository;
 import com.example.gradox2.persistence.repository.UserRepository;
 import com.example.gradox2.security.InMemoryRateLimiter;
 import com.example.gradox2.support.TestDatabaseCleaner;
+import com.example.gradox2.support.TestFiles;
 import com.example.gradox2.support.TestDegrees;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -114,7 +115,7 @@ class ProposalDeletionS3IntegrationTest {
         token = loginAndGetToken("deleter");
 
         MockMultipartFile file = new MockMultipartFile("file", "apuntes.pdf",
-                MediaType.APPLICATION_PDF_VALUE, "contenido".getBytes());
+                MediaType.APPLICATION_PDF_VALUE, TestFiles.pdf());
         MvcResult uploaded = mockMvc.perform(multipart("/uploadProposal/upload")
                         .file(file)
                         .param("title", "Apuntes")
