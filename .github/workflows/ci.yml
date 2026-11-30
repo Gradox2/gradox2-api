@@ -197,7 +197,7 @@ jobs:
     - name: Inicializar CodeQL
       uses: github/codeql-action/init@v3
       with:
-        languages: [ java ]
+        languages: java
 
     - name: Configurar Java 21 (Temurin)
       uses: actions/setup-java@v4
