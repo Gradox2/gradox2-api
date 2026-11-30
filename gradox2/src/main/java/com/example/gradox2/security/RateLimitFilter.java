@@ -73,6 +73,15 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
+        if ("POST".equals(method) && "/api/auth/password/reset-request".equals(path)) {
+            // P1 de la revisión: igual que el reenvío de verificación, este endpoint manda correo a
+            // la cuenta si existe. Sin límite, cualquiera ametralla a un tercero y agota la cuota
+            // de Brevo (300/día) sin tocar una sola cuenta.
+            check("auth:reset-request:" + clientIp(request), 3, 60 * 60 * 1000L,
+                    "Too many password reset requests. Try again later.");
+            return;
+        }
+
         if (isVoteMutation(method, path)) {
             String principal = authenticatedUsername();
             if (principal == null) {

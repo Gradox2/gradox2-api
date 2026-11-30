@@ -162,6 +162,34 @@ class AuthRateLimitIntegrationTest {
                 .andExpect(jsonPath("$.errorCode").value("RATE_LIMIT_EXCEEDED"));
     }
 
+    @Test
+    void passwordResetRequestIsRateLimitedToThreePerHourPerIp() throws Exception {
+        // P1 de la revisión: reset-request manda correo a la cuenta si existe; sin límite es un
+        // cañón de correo hacia terceros y quema la cuota de Brevo.
+        String remoteIp = "10.0.0.13";
+
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(post("/api/auth/password/reset-request")
+                            .with(request -> {
+                                request.setRemoteAddr(remoteIp);
+                                return request;
+                            })
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json(Map.of("email", "ratelimit@rai.usc.es"))))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(post("/api/auth/password/reset-request")
+                        .with(request -> {
+                            request.setRemoteAddr(remoteIp);
+                            return request;
+                        })
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("email", "ratelimit@rai.usc.es"))))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.errorCode").value("RATE_LIMIT_EXCEEDED"));
+    }
+
     private String json(Object value) throws Exception {
         return objectMapper.writeValueAsString(value);
     }
