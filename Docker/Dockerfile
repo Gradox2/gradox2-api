@@ -1,6 +1,6 @@
 # Imagen base con JDK 21 (build stage), pineada por digest.
 # Procedencia: eclipse-temurin:21-jdk @ 2026-11-30
-FROM eclipse-temurin:21-jdk@sha256:928e6025be4491872ec701d072bf7a0699a91555b7a346b02b54f3729d832bea AS build
+FROM eclipse-temurin:25-jdk@sha256:ce2ef9d2d67a68de5e196d4de9d743327c44a10b57fe02ec39f572c652cacfd3 AS build
 
 # Instalar Maven y compilar la app
 WORKDIR /app
@@ -14,7 +14,7 @@ RUN ./mvnw package -DskipTests
 
 # Imagen final: JRE 21 (más ligera, solo runtime), pineada por digest.
 # Procedencia: eclipse-temurin:21-jre @ 2026-11-30
-FROM eclipse-temurin:21-jre@sha256:efbdac94c75eb3fb454923e1e312e3b4756a737bc2fc195b5d4d49f288c498b3
+FROM eclipse-temurin:25-jre@sha256:4ed132f6832e9804b123e89a849a7b4502756ae64a4ee08ebab939d9d5d0a9fa
 
 # curl para el healthcheck HTTP (se instala antes de bajar a usuario no-root)
 RUN apt-get update \
