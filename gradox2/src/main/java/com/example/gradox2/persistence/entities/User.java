@@ -68,16 +68,6 @@ public class User implements UserDetails{
     @Builder.Default
     private Set<RefreshToken> refreshTokens = new HashSet<>();
 
-
-
-    @OneToMany(mappedBy = "delegator")
-    @Builder.Default
-    private Set<Delegation> delegationsGiven = new HashSet<>();
-
-    @OneToMany(mappedBy = "delegatee")
-    @Builder.Default
-    private Set<Delegation> delegationsReceived = new HashSet<>();
-
     @Builder.Default
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
