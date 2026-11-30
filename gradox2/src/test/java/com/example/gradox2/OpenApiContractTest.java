@@ -50,6 +50,7 @@ class OpenApiContractTest {
             "get /courses/{id}",
             "get /badges",
             "get /stats",
+            "get /stats/uptime",
             "get /health");
 
     @Autowired

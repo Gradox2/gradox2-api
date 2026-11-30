@@ -113,6 +113,7 @@ public class OpenApiConfig {
             "GET /degrees/{id}/subjects",
             "GET /badges",
             "GET /stats",
+            "GET /stats/uptime",
             "GET /health");
 
     private static final String ERROR_SCHEMA = "ErrorDTO";
