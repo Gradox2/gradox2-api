@@ -44,6 +44,7 @@ import com.example.gradox2.persistence.repository.TempFileRepository;
 import com.example.gradox2.persistence.repository.UserRepository;
 import com.example.gradox2.security.InMemoryRateLimiter;
 import com.example.gradox2.support.TestDatabaseCleaner;
+import com.example.gradox2.support.TestFiles;
 import com.example.gradox2.support.TestDegrees;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -285,7 +286,7 @@ class DegreeScopeIntegrationTest {
 
     private MockHttpServletRequestBuilder uploadRequest(String token, Long subjectId, String title) {
         MockMultipartFile file = new MockMultipartFile("file", "apuntes.pdf",
-                MediaType.APPLICATION_PDF_VALUE, "contenido".getBytes());
+                MediaType.APPLICATION_PDF_VALUE, TestFiles.pdf());
         return multipart("/uploadProposal/upload")
                 .file(file)
                 .param("title", title)

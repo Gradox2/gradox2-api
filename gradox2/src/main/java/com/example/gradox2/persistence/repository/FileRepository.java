@@ -27,6 +27,31 @@ public interface FileRepository extends JpaRepository<File, Long> {
             + "join fetch f.uploader order by f.id desc")
     List<File> findAllWithDetails(Pageable pageable);
 
+    /**
+     * Listado paginado del catálogo (GET /files). Todos los filtros son opcionales: un parámetro nulo
+     * no restringe. Los fetch son ManyToOne, seguros junto a la paginación; el score es una columna
+     * desnormalizada, así que ordenar por valoración no requiere agregar nada.
+     */
+    @Query("select f from File f join fetch f.subject s join fetch s.course c join fetch c.degree "
+            + "join fetch f.uploader "
+            + "where (:type is null or f.type = :type) "
+            + "and (:subjectId is null or s.id = :subjectId) "
+            + "and (:courseId is null or s.course.id = :courseId) "
+            + "and (:degreeId is null or c.degree.id = :degreeId) "
+            + "and (:pattern is null or f.searchText like :pattern)")
+    org.springframework.data.domain.Page<File> searchFiles(
+            @Param("type") FileType type,
+            @Param("subjectId") Long subjectId,
+            @Param("courseId") Long courseId,
+            @Param("degreeId") Long degreeId,
+            @Param("pattern") String pattern,
+            Pageable pageable);
+
+    /**
+     * Filas anteriores a V19, cuyo texto de búsqueda se rellena al arrancar (BackfillRunner).
+     */
+    List<File> findBySearchTextIsNull();
+
     @Query("select f from File f join fetch f.subject s join fetch s.course c join fetch c.degree "
             + "join fetch f.uploader left join fetch f.scores where f.id = :id")
     java.util.Optional<File> findByIdWithDetails(@Param("id") Long id);

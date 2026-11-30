@@ -48,6 +48,7 @@ import com.example.gradox2.service.exceptions.DegreeLastMasterException;
 import com.example.gradox2.service.interfaces.IGlobalConfigService;
 import com.example.gradox2.service.interfaces.IRoleService;
 import com.example.gradox2.support.TestDatabaseCleaner;
+import com.example.gradox2.support.TestFiles;
 import com.example.gradox2.support.TestDegrees;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -283,7 +284,7 @@ class DegreeVotingIntegrationTest {
 
     private long uploadProposal(String token, Long subjectId, User uploader) throws Exception {
         MockMultipartFile file = new MockMultipartFile("file", "apuntes.pdf",
-                MediaType.APPLICATION_PDF_VALUE, "contenido".getBytes());
+                MediaType.APPLICATION_PDF_VALUE, TestFiles.pdf());
 
         MvcResult result = mockMvc.perform(multipart("/uploadProposal/upload")
                         .file(file)

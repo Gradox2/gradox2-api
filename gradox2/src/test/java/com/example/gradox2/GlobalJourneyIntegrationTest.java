@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import com.example.gradox2.persistence.entities.Degree;
 import com.example.gradox2.persistence.repository.DegreeRepository;
+import com.example.gradox2.support.TestFiles;
 import com.example.gradox2.support.TestDegrees;
 import com.example.gradox2.persistence.entities.Course;
 import com.example.gradox2.persistence.entities.File;
@@ -394,7 +395,7 @@ class GlobalJourneyIntegrationTest {
                 "file",
                 originalFilename,
                 MediaType.APPLICATION_PDF_VALUE,
-                "contenido-de-prueba-global".getBytes());
+                TestFiles.pdf("contenido-de-prueba-global"));
 
         MockHttpServletRequestBuilder request = multipart("/uploadProposal/upload")
                 .file(multipartFile)

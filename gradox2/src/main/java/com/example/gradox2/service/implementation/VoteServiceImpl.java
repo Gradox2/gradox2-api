@@ -406,6 +406,19 @@ public class VoteServiceImpl implements IVoteService {
                 .visibilityLevel(tempFile.getVisibilityLevel())
                 .build();
 
+        // V19: texto de búsqueda normalizado del archivo publicado (título, fichero, asignatura y grado).
+        file.setSearchText(com.example.gradox2.utils.SearchText.of(
+                file.getTitle(),
+                file.getOriginalFilename(),
+                tempFile.getSubject() != null ? tempFile.getSubject().getName() : null,
+                tempFile.getSubject() != null ? tempFile.getSubject().getCode() : null,
+                tempFile.getSubject() != null && tempFile.getSubject().getCourse() != null
+                        && tempFile.getSubject().getCourse().getDegree() != null
+                                ? tempFile.getSubject().getCourse().getDegree().getName() : null,
+                tempFile.getSubject() != null && tempFile.getSubject().getCourse() != null
+                        && tempFile.getSubject().getCourse().getDegree() != null
+                                ? tempFile.getSubject().getCourse().getDegree().getCode() : null));
+
         fileProposal.setTempFile(null);
         fileProposal.setFile(file);
         fileRepository.save(file);

@@ -104,8 +104,14 @@ class AuthSessionIntegrationTest {
     @MockitoBean
     private EmailService emailService;
 
+    @Autowired
+    private com.example.gradox2.security.InMemoryRateLimiter rateLimiter;
+
     @BeforeEach
     void setUp() {
+        // reset-request ahora tiene rate limit por IP y MockMvc siempre sale de 127.0.0.1:
+        // sin limpiar, los tests de esta clase se bloquean entre sí por el bucket compartido.
+        rateLimiter.clear();
                 scoreRepository.deleteAll();
                 fileProposalRepository.deleteAll();
                 proposalRepository.deleteAll();

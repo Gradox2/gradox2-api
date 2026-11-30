@@ -41,6 +41,7 @@ import com.example.gradox2.utils.mapper.FileMapper;
 @Service
 public class FileServiceImpl implements IFileService {
     private static final int MAX_LIST_SIZE = 100;
+    private static final int MAX_PAGE_SIZE = 50;
 
     private final FileRepository fileRepository;
     private final FileProposalRepository uploadProposalRepository;
@@ -99,6 +100,52 @@ public class FileServiceImpl implements IFileService {
         return fileRepository.findAllWithDetails(PageRequest.of(0, MAX_LIST_SIZE)).stream()
             .map(file -> FileMapper.toFileResponse(file, viewer))
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Página del catálogo (revisión P1: el listado completo no escala y /files/all trunca en 100).
+     * Los filtros son opcionales y la búsqueda compara contra el search_text normalizado, así que
+     * «algebra» encuentra «Álgebra» sin extensiones de SQL.
+     */
+    @Transactional(readOnly = true)
+    public com.example.gradox2.presentation.dto.files.PagedFilesResponse getFilesPaged(
+            int page, int size, String query, com.example.gradox2.persistence.entities.enums.FileType type,
+            Long degreeId, Long courseId, Long subjectId, String sort) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        String pattern = (query == null || query.isBlank())
+                ? null
+                : "%" + com.example.gradox2.utils.SearchText.normalize(query.trim()) + "%";
+        var pageable = PageRequest.of(safePage, safeSize, sortOf(sort));
+
+        User viewer = GetAuthUser.getCurrentUserOrNull();
+        var result = fileRepository.searchFiles(type, subjectId, courseId, degreeId, pattern, pageable);
+        return com.example.gradox2.presentation.dto.files.PagedFilesResponse.of(
+                result.map(file -> FileMapper.toFileResponse(file, viewer)));
+    }
+
+    /** Orden permitido del catálogo: lista cerrada, nada de paths de ordenación arbitrarios. */
+    private static org.springframework.data.domain.Sort sortOf(String sort) {
+        if ("top".equals(sort)) {
+            return org.springframework.data.domain.Sort.by(
+                    org.springframework.data.domain.Sort.Order.desc("score"),
+                    org.springframework.data.domain.Sort.Order.desc("uploadAt"));
+        }
+        if ("title".equals(sort)) {
+            return org.springframework.data.domain.Sort.by(
+                    org.springframework.data.domain.Sort.Order.asc("title"),
+                    org.springframework.data.domain.Sort.Order.asc("id"));
+        }
+        if ("subject".equals(sort)) {
+            return org.springframework.data.domain.Sort.by(
+                    org.springframework.data.domain.Sort.Order.asc("subject.name"),
+                    org.springframework.data.domain.Sort.Order.asc("title"),
+                    org.springframework.data.domain.Sort.Order.asc("id"));
+        }
+        // Por defecto, lo más reciente primero.
+        return org.springframework.data.domain.Sort.by(
+                org.springframework.data.domain.Sort.Order.desc("uploadAt"),
+                org.springframework.data.domain.Sort.Order.desc("id"));
     }
 
     @Transactional(readOnly = true)

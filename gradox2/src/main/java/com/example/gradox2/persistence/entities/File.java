@@ -63,6 +63,15 @@ public class File {
 
     private Double score;
 
+    /**
+     * Texto de búsqueda normalizado (minúsculas, sin acentos): título, nombre de archivo original,
+     * asignatura y grado. Lo mantiene el código al publicar ({@code applyUploadProposal}) y lo
+     * rellena {@code BackfillRunner} para las filas anteriores a V19. Nunca es nulo tras el
+     * backfill; la búsqueda lo compara con un LIKE simple.
+     */
+    @Column(name = "search_text", length = 2048)
+    private String searchText;
+
     @OneToMany(mappedBy = "file", cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 50)
     @Builder.Default
