@@ -4,6 +4,8 @@ Docker/.env
 # Local-only: notas de trabajo y material fuente de las asignaturas. Nunca se commitean.
 /TODO.md
 /content/
+# Local-only: kit de importación del catálogo histórico (se ejecuta a mano contra R2/Supabase).
+/scripts/legacy-import/
 .vscode
 .vscode/**
 .VSCodeCounter

@@ -1,0 +1,39 @@
+# Vigilancia automatica de dependencias (P2.1).
+#
+# Cada ecosistema va con su directorio: maven solo mira el pom del backend,
+# github-actions solo los workflows y docker solo el Dockerfile y los compose.
+# `commit-message` usa prefijo "deps" para respetar conventional commits
+# ("deps(dev)" en dependencias de desarrollo, p.ej. scope test en Maven).
+version: 2
+
+updates:
+  # Artefactos Maven del backend (pom.xml bajo /gradox2).
+  # Limite de 5 PRs abiertos para no ahogar la cola de revision.
+  - package-ecosystem: maven
+    directory: /gradox2
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps(dev)"
+
+  # Actions referenciadas en .github/workflows/ (checkout, setup-java, CodeQL...).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps(dev)"
+
+  # Imagenes base del Dockerfile y de los compose de /Docker.
+  # Con las imagenes pineadas por digest, Dependabot propone el bump del digest
+  # cuando el tag publica contenido nuevo (ver comentarios de procedencia).
+  - package-ecosystem: docker
+    directory: /Docker
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps(dev)"

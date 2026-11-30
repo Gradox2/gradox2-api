@@ -47,7 +47,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16
+        image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a  # postgres:16 @ 2026-11-30
         env:
           POSTGRES_DB: gradoxdb
           POSTGRES_USER: postgres
@@ -173,3 +173,45 @@ jobs:
           echo "::error::Render no acepto el deploy (HTTP ${http_status})."
           exit 1
         fi
+
+  # Escaneo estatico de seguridad (SAST) con CodeQL sobre el codigo Java.
+  #
+  # Es INFORMATIVO a proposito: no esta en el `needs` de `deploy` para que un
+  # hallazgo no bloquee un despliegue. Los resultados viajan como security-events
+  # (SARIF) y se ven en la pestana Security > Code scanning.
+  codeql:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      security-events: write
+
+    defaults:
+      run:
+        working-directory: ./gradox2
+
+    steps:
+    - name: Clonar el repositorio
+      uses: actions/checkout@v4
+
+    - name: Inicializar CodeQL
+      uses: github/codeql-action/init@v3
+      with:
+        languages: [ java ]
+
+    - name: Configurar Java 21 (Temurin)
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: 'maven'
+        cache-dependency-path: './gradox2/pom.xml'
+
+    - name: Dar permisos de ejecución a Maven Wrapper
+      run: chmod +x mvnw
+
+    - name: Compilar (sin tests) para que CodeQL traza el build
+      run: ./mvnw -B -DskipTests package
+
+    - name: Analizar con CodeQL
+      uses: github/codeql-action/analyze@v3
